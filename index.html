@@ -1,0 +1,160 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>100 LEVELE</title><style>body{background:#000;color:#fff;font-family:Arial;text-align:center;margin:0}button{padding:12px 18px;border:none;border-radius:10px;font-weight:bold;cursor:pointer;background:#fff;color:#000;margin:4px}input{padding:12px;border-radius:10px;border:none;width:80%;font-size:18px;text-align:center}.grid{display:flex;flex-wrap:wrap;gap:4px;justify-content:center}.b2{width:65px;height:38px;font-size:12px;padding:0;background:#222;color:#aaa}#rule{background:red;padding:10px;font-weight:bold;position:fixed;top:0;left:0;right:0;z-index:99}code{display:block;background:#1e1e1e;color:#7CFC00;padding:15px;border-radius:10px;font-size:18px;margin:10px;word-break:break-all}.corectRoscat{background:#3a2323 !important;color:#ffb3b3 !important;border:1px solid #5a2a2a !important}#teleportBar{position:fixed;bottom:0;left:0;right:0;background:#000;opacity:0.08;padding:8px;z-index:100}#teleportBar:hover{opacity:0.9}#teleportBar input{width:120px;padding:8px;font-size:14px}#teleportBar button{padding:8px 12px;font-size:12px;background:#333;color:#fff}#fleeBtn{position:absolute;background:yellow;font-size:20px;padding:16px 28px;left:40%;top:55%}#progress{width:80%;height:20px;background:#333;margin:10px auto;border-radius:10px;overflow:hidden}#progressFill{height:100%;background:linear-gradient(90deg,#22c55e,#a855f7,#f97316);width:1%}.colorBox{width:70px;height:70px;display:inline-block;margin:5px;border-radius:12px;cursor:pointer;border:3px solid #fff}</style></head><body>
+<div id="rule">⚠️ 100 LEVELE - NICIUNUL NU SE ASEAMANA! GRESESTI = LEVEL 1! ⚠️</div><br><br>
+<h1>100 LEVELE - TOATE DIFERITE! 😈🔥</h1><p>Level <b><span id="curLv">1</span></b> / 100 | Idee: <b><span id="ideaName">...</span></b></p><div id="progress"><div id="progressFill"></div></div>
+<div id="gameArea" style="padding:20px;min-height:70vh"></div>
+<div id="WIN" style="display:none"><h1>🎉 AI TERMINAT 100 LEVELE?! LEGENDA! 🎉</h1><button onclick="location.reload()" style="background:yellow">JOACA DIN NOU?</button></div>
+<div id="teleportBar"><span style="color:#888;font-size:12px">COD SECRET:</span> <input id="teleInput" placeholder="1-100..." onkeydown="if(event.key==='Enter')teleport()"><button onclick="teleport()">TELEPORT</button><span id="teleMsg" style="color:#888;font-size:12px"></span></div>
+<script>
+let cur=1, tInt=null, lastX=0,lastY=0, cClick=0, seqIdx=0, bossC=0;
+let LEVELS=[
+{id:1,idea:'Buton care fuge',type:'flee',q:'Prinde butonul care fuge 70%!'},
+{id:2,idea:'100 butoane',type:'buttons',q:'Alege din 100 butoane! Corectul e rosiatic!'},
+{id:3,idea:'Parola 67+67',type:'input',q:'Cat face 67+67?',a:'134'},
+{id:4,idea:'Apasa de 100 ori',type:'click100',q:'Apasa de 100 ori in 2 minute!'},
+{id:5,idea:'Buton invizibil',type:'invisible',q:'Gaseste butonul invizibil MARE!'},
+{id:6,idea:'Nu misca 10 sec',type:'nomove',q:'Nu misca mouse-ul 10 secunde!'},
+{id:7,idea:'Nu apasa rosu',type:'nored',q:'Nu apasa butonul ROSU 15 secunde!'},
+{id:8,idea:'Copiaza codul',type:'copy',q:'Copiaza codul',a:'Eu sunt cel mai rabdator om din lume si nu ma enervez deloc 67'},
+{id:9,idea:'Memorie numar',type:'memory',q:'Memoreaza numarul 3 secunde!'},
+{id:10,idea:'Scrie exact',type:'input',q:'Scrie EXACT: eu nu ma enervez 67',a:'eu nu ma enervez 67'},
+{id:11,idea:'Ghiceste culoarea',type:'color',q:'Apasa culoarea ALBASTRU!',a:'blue'},
+{id:12,idea:'Ghiceste numarul',type:'guessnum',q:'Ghiceste numarul 42!',a:'42'},
+{id:13,idea:'Ordine 1-2-3-4',type:'order',q:'Apasa in ordine 1-2-3-4!'},
+{id:14,idea:'Matematica 12+55',type:'input',q:'Cat face 12+55?',a:'67'},
+{id:15,idea:'Asteapta 5 sec',type:'wait',q:'Asteapta 5 secunde!'},
+{id:16,idea:'Buton MIC',type:'tiny',q:'Gaseste butonul MIC de tot!'},
+{id:17,idea:'Buton URIAS',type:'giant',q:'Apasa butonul URIAS!'},
+{id:18,idea:'Apasa repede',type:'fastclick',q:'Apasa de 5 ori in 3 secunde!'},
+{id:19,idea:'Nu apasa galben',type:'noyellow',q:'Apasa VERDE, nu GALBEN!'},
+{id:20,idea:'Scrie invers',type:'input',q:'Scrie invers: LEVEL20',a:'02LEVEL'},
+{id:21,idea:'Numara stele',type:'input',q:'Cate stele sunt? 7 stele',a:'7'},
+{id:22,idea:'Culoare rosie',type:'color',q:'Apasa culoarea ROSU!',a:'red'},
+{id:23,idea:'Buton care se ascunde',type:'hide',q:'Prinde butonul care se ascunde!'},
+{id:24,idea:'Apasa in 2 sec',type:'fastappear',q:'Apasa butonul in 2 sec dupa ce apare!'},
+{id:25,idea:'Tine apasat 3 sec',type:'hold',q:'Tine butonul apasat 3 secunde!'},
+{id:26,idea:'Dubleaza 33',type:'input',q:'Cat face 33 x 2 + 1?',a:'67'},
+{id:27,idea:'Scade 100-33',type:'input',q:'Cat face 100-33?',a:'67'},
+{id:28,idea:'Inmulteste 67x1',type:'input',q:'Cat face 67 x 1?',a:'67'},
+{id:29,idea:'Cod secret 67',type:'input',q:'Scrie codul secret: 67',a:'67'},
+{id:30,idea:'Mini-Boss',type:'miniboss',q:'Mini-Boss! Prinde butonul de 2 ori!'},
+{id:31,idea:'Ghiceste animal',type:'input',q:'Ce animal e regele junglei?',a:'leu'},
+{id:32,idea:'Ghiceste fruct',type:'input',q:'Ce fruct e galben si il mananca maimutele?',a:'banana'},
+{id:33,idea:'Ghiceste tara',type:'input',q:'In ce tara esti?',a:'romania'},{id:34,idea:'Scrie cu LITERE MARI',type:'input',q:'Scrie cu LITERE MARI: eu sunt rabdator',a:'EU SUNT RABDATOR'},
+{id:35,idea:'Scrie cu litere mici',type:'input',q:'Scrie cu litere mici: EU SUNT RABDATOR',a:'eu sunt rabdator'},
+{id:36,idea:'Labirint',type:'maze',q:'Labirint: Apasa START CORECT, nu cel FALS!'},
+{id:37,idea:'Apasa STANGA',type:'leftright',q:'Apasa butonul din STANGA!'},
+{id:38,idea:'Apasa DREAPTA',type:'leftright2',q:'Apasa butonul din DREAPTA!'},
+{id:39,idea:'Apasa SUS',type:'updown',q:'Apasa butonul de SUS!'},
+{id:40,idea:'Apasa JOS',type:'updown2',q:'Apasa butonul de JOS!'},
+{id:41,idea:'Scrie numele tau',type:'input',q:'Cum te cheama? Scrie numele tau mic',a:'adonis'},
+{id:42,idea:'Scrie varsta',type:'input',q:'Cati ani ai? Scrie un numar, ex: 10',a:'10'},
+{id:43,idea:'Ghiceste ora',type:'input',q:'Cat e ceasul? Scrie ora, ex: 12',a:'12'},
+{id:44,idea:'Ghiceste ziua',type:'input',q:'Ce zi e azi? Scrie: sambata',a:'sambata'},
+{id:45,idea:'Deseneaza',type:'draw',q:'Apasa pe CREION, nu pe RADIERA!'},
+{id:46,idea:'Canta',type:'sing',q:'Apasa pe NOTA MUZICALA!'},
+{id:47,idea:'Taci',type:'wait',q:'TACI! Nu apasa nimic 5 secunde!'},
+{id:48,idea:'Striga',type:'shout',q:'Apasa pe MEGAFON!'},
+{id:49,idea:'Gaseste diferenta',type:'diff',q:'Care cutie e diferita? E cea mai deschisa!'},
+{id:50,idea:'Sari',type:'jump',q:'Apasa butonul SARI! Nu apasa STAI!'},
+{id:51,idea:'Injumatateste 134',type:'input',q:'Cat face 134 / 2?',a:'67'},
+{id:52,idea:'Scrie CU 67',type:'input',q:'Scrie: eu am 67 de puncte',a:'eu am 67 de puncte'},
+{id:53,idea:'Scrie FARA 67',type:'input',q:'Scrie: eu sunt rabdator',a:'eu sunt rabdator'},
+{id:54,idea:'Apasa STANGA 2',type:'leftright',q:'Apasa STANGA! Butoanele s-au schimbat!'},
+{id:55,idea:'Apasa DREAPTA 2',type:'leftright2',q:'Apasa DREAPTA! Butoanele sunt inversate!'},
+{id:56,idea:'Nu atinge',type:'notouch',q:'NU ATINGE nimic 8 secunde!'},
+{id:57,idea:'Atinge',type:'touch',q:'ATINGE butonul verde!'},
+{id:58,idea:'Scrie numele jocului',type:'input',q:'Cum se numeste jocul? Scrie: 100 levele',a:'100 levele'},
+{id:59,idea:'Scrie luna',type:'input',q:'In ce luna suntem? Scrie: decembrie',a:'decembrie'},
+{id:60,idea:'Ghiceste planeta',type:'input',q:'Pe ce planeta traim?',a:'pamant'},
+{id:61,idea:'Ghiceste sport',type:'input',q:'Ce sport se joaca cu piciorul si o minge?',a:'fotbal'},
+{id:62,idea:'Ghiceste mancare',type:'input',q:'Ce mancare e rotunda si are cascaval?',a:'pizza'},
+{id:63,idea:'Ghiceste bautura',type:'input',q:'Ce bei cand ti-e sete?',a:'apa'},
+{id:64,idea:'Ghiceste masina',type:'input',q:'Ce marca de masina incepe cu B?',a:'bmw'},
+{id:65,idea:'Ghiceste materie',type:'input',q:'Ce materie e cu numere?',a:'matematica'},
+{id:66,idea:'Ghiceste instrument',type:'input',q:'Ce instrument are 6 corzi?',a:'chitara'},
+{id:67,idea:'Ghiceste luna',type:'input',q:'Care e prima luna din an?',a:'ianuarie'},{id:68,idea:'Ghiceste ziua saptamanii',type:'input',q:'Care e prima zi de scoala?',a:'luni'},
+{id:69,idea:'Ghiceste anotimp',type:'input',q:'In ce anotimp ninge?',a:'iarna'},
+{id:70,idea:'Ghiceste vreme',type:'input',q:'Ce e pe cer cand e cald?',a:'soare'},
+{id:71,idea:'Ghiceste meserie',type:'input',q:'Cine te vindeca cand esti bolnav?',a:'doctor'},
+{id:72,idea:'Ghiceste supererou',type:'input',q:'Ce supererou zboara si are mantie rosie?',a:'superman'},
+{id:73,idea:'Ghiceste desen',type:'input',q:'Ce desen e cu un pisoi si un soarece?',a:'tom si jerry'},
+{id:74,idea:'Ghiceste joc',type:'input',q:'Ce joc e cu cuburi?',a:'minecraft'},
+{id:75,idea:'Ghiceste film',type:'input',q:'Ce film e cu Elsa si Anna?',a:'frozen'},
+{id:76,idea:'Ghiceste cantec',type:'input',q:'Ce numar e in cantecul 6-7? Scrie: 67',a:'67'},
+{id:77,idea:'Ghiceste carte',type:'input',q:'Ce carte e cu un baiat cu ochelari si bagheta?',a:'harry potter'},
+{id:78,idea:'Amesteca culori',type:'input',q:'Rosu + Albastru = ce culoare?',a:'mov'},
+{id:79,idea:'Impartire',type:'input',q:'Cat face 134 / 2?',a:'67'},
+{id:80,idea:'Putere',type:'input',q:'Cat face 2 x 2 x 2 x 2 x 2 x 2?',a:'64'},
+{id:81,idea:'Ghicitoare',type:'input',q:'Ce are 4 picioare si nu merge?',a:'masa'},
+{id:82,idea:'Limba care incurca',type:'input',q:'Scrie: capra',a:'capra'},
+{id:83,idea:'Opus',type:'input',q:'Care e opusul lui CALD?',a:'rece'},
+{id:84,idea:'Sinonim',type:'input',q:'Scrie un sinonim pentru MARE',a:'urias'},
+{id:85,idea:'Traducere',type:'input',q:'Cum se zice DOG in romana?',a:'caine'},
+{id:86,idea:'Morse',type:'input',q:'Cum se scrie SOS in Morse? Scrie: ...---...',a:'...---...'},
+{id:87,idea:'Binar',type:'input',q:'Cat face 1+1 in binar?',a:'10'},
+{id:88,idea:'Cifre romane',type:'input',q:'Cum se scrie 67 in cifre romane?',a:'LXVII'},
+{id:89,idea:'Sah',type:'input',q:'Ce piesa de sah sare in L?',a:'calul'},
+{id:90,idea:'Numar prim',type:'input',q:'Scrie un numar prim mic: 7',a:'7'},
+{id:91,idea:'Par/Impar',type:'input',q:'67 e par sau impar? Scrie: impar',a:'impar'},
+{id:92,idea:'Alfabet',type:'input',q:'Care e prima litera din alfabet?',a:'a'},
+{id:93,idea:'Capitala',type:'input',q:'Care e capitala Romaniei?',a:'bucuresti'},
+{id:94,idea:'Apasa butonul cu 67',type:'buttons67',q:'Apasa butonul care scrie 67!'},
+{id:95,idea:'Scrie 1000',type:'input',q:'Scrie: 1000',a:'1000'},
+{id:96,idea:'Asteapta 10 sec',type:'wait67',q:'Asteapta 10 secunde!'},
+{id:97,idea:'Nu misca 7 sec',type:'nomove7',q:'Nu misca si nu apasa nimic 7 secunde!'},
+{id:98,idea:'Copiaza inversat',type:'copyrev',q:'Copiaza codul si scrie-l invers: 67LEVEL',a:'LEVEL67'},
+{id:99,idea:'MINI-BOSS',type:'miniboss99',q:'MINI-BOSS: Prinde butonul + scrie 67!'},
+{id:100,idea:'BOSS FINAL',type:'bossfinal',q:'BOSS FINAL: Prinde butonul de 5 ori!'},
+];function backTo1(m){alert('❌ '+m+'\n\nTE DUCI LA LEVEL 1!');go(1);}
+function teleport(){let n=parseInt(document.getElementById('teleInput').value.trim());if(n>=1&&n<=100)go(n);else document.getElementById('teleMsg').innerText='Scrie 1-100!';document.getElementById('teleInput').value='';}
+function go(n){if(n>100){document.getElementById('gameArea').style.display='none';document.getElementById('WIN').style.display='block';return;}cur=n;document.getElementById('curLv').innerText=n;document.getElementById('progressFill').style.width=n+'%';clearInterval(tInt);window.onmousemove=null;window.ontouchmove=null;render();}
+function next(){go(cur+1);}
+function render(){
+let L=LEVELS[cur-1];document.getElementById('ideaName').innerText=L.idea+' - UNIC 100%!';let area=document.getElementById('gameArea');
+let h=`<h2>LEVEL ${L.id} - ${L.idea}</h2><p style="background:#111;border:2px solid #a855f7;padding:12px;border-radius:12px">Idee UNICA #${L.id}: ${L.q}<br><small>Nicio alta level nu are aceeasi idee!</small></p>`;
+if(L.type==='flee'){area.innerHTML=h+`<button id="fleeBtn" onclick="flee()">CONTINUA</button><p id="m"></p>`;}
+else if(L.type==='buttons'){area.innerHTML=h+`<p>Au mai ramas: <span id="left">100</span></p><div class="grid" id="g"></div>`;let corr=Math.floor(Math.random()*100);let g=document.getElementById('g'),left=100;for(let i=0;i<100;i++){let b=document.createElement('button');b.className='b2';b.innerText='B'+(i+1);if(i===corr)b.classList.add('corectRoscat');b.onclick=()=>{if(i===corr)next();else{b.style.display='none';left--;document.getElementById('left').innerText=left;}};g.appendChild(b);}}
+else if(L.type==='buttons67'){area.innerHTML=h+`<div class="grid" id="g"></div>`;let g=document.getElementById('g');for(let i=0;i<20;i++){let n2=[12,34,67,89,23,56,78,90,11,67,45,67,99,1,2,3,4,5,6,7][i];let b=document.createElement('button');b.className='b2';b.innerText=n2;b.onclick=()=>{if(n2===67)next();else backTo1('NU E 67!');};g.appendChild(b);}}
+else if(L.type==='click100'){area.innerHTML=h+`<p>⏰ <span id="t4">02:00</span> | Apasari: <span id="cc">0</span>/100</p><button id="bigBtn" onclick="clickBig()" style="padding:35px 50px;font-size:28px;background:#f97316">APASA-MA! SUNT MARE!</button>`;cClick=0;let tl=120;let upd=()=>{let m=Math.floor(tl/60),s=tl%60;document.getElementById('t4').innerText=(m<10?'0'+m:m)+':'+(s<10?'0'+s:s);};upd();tInt=setInterval(()=>{tl--;upd();if(tl<=0){clearInterval(tInt);backTo1('TIMER EXPIRAT!');}},1000);}
+else if(L.type==='invisible'){area.innerHTML=h+`<p>Cauta-l in dreapta-jos! E MARE!</p><button onclick="next()" style="opacity:0.03;position:absolute;left:70%;top:65%;width:120px;height:80px">APASA AICI</button>`;}
+else if(L.type==='nomove'||L.type==='nomove7'){let sec=L.type==='nomove7'?7:10;area.innerHTML=h+`<p>Nu misca ${sec} sec!</p><p>Timp: <span id="t6">${sec}</span></p><button id="b6" onclick="next()" style="display:none;background:#22c55e">AM REZISTAT!</button>`;let t=sec;let hh=(e)=>{let x=e.clientX||(e.touches&&e.touches[0].clientX);let y=e.clientY||(e.touches&&e.touches[0].clientY);if(Math.abs(x-lastX)>12||Math.abs(y-lastY)>12){window.onmousemove=null;window.ontouchmove=null;clearInterval(tInt);backTo1('AI MISCAT!');}lastX=x;lastY=y;};window.onmousemove=hh;window.ontouchmove=hh;tInt=setInterval(()=>{t--;document.getElementById('t6').innerText=t;if(t<=0){clearInterval(tInt);window.onmousemove=null;window.ontouchmove=null;document.getElementById('b6').style.display='inline-block';}},1000);}
+else if(L.type==='nored'){area.innerHTML=h+`<p>Rezista 15 sec!</p><p>Timp: <span id="t7">15</span></p><button onclick="backTo1('AI APASAT ROSU!')" style="background:red;color:#fff;padding:20px 40px">NU APASA ROSU!</button>`;let t=15;tInt=setInterval(()=>{t--;document.getElementById('t7').innerText=t;if(t<=0){clearInterval(tInt);next();}},1000);}else if(L.type==='copy'){area.innerHTML=h+`<code id="code8">${L.a}</code><button onclick="copyCode()" style="background:#22c55e;color:#fff">📋 COPIAZA CODUL</button><br><br><input id="a8" placeholder="Lipeste..."><br><br><button onclick="chkInput('a8','${L.a}')" style="background:yellow">VERIFICA</button>`;}
+else if(L.type==='copyrev'){area.innerHTML=h+`<code>67LEVEL</code><p>Scrie-l invers: LEVEL67!</p><input id="a8" placeholder="Scrie invers..."><br><br><button onclick="chkInput('a8','LEVEL67')" style="background:yellow">VERIFICA</button>`;}
+else if(L.type==='memory'){let num=1000+Math.floor(Math.random()*9000);area.innerHTML=h+`<p>Memoreaza: <span id="num" style="font-size:40px;color:yellow">${num}</span></p><input id="a9" placeholder="Ce numar?" style="display:none"><br><br><button id="b9" onclick="chkMem(${num})" style="display:none;background:yellow">VERIFICA</button>`;setTimeout(()=>{document.getElementById('num').innerText='????';document.getElementById('a9').style.display='block';document.getElementById('b9').style.display='inline-block';},3000);}
+else if(L.type==='color'){area.innerHTML=h+`<p>Apasa culoarea corecta!</p>`;['red','blue','green','yellow','purple','orange'].forEach(c=>{let d=document.createElement('div');d.className='colorBox';d.style.background=c;d.onclick=()=>{if(c===L.a)next();else backTo1('CULOARE GRESITA!');};area.appendChild(d);});}
+else if(L.type==='guessnum'){area.innerHTML=h+`<input id="gn" placeholder="Numarul..."><br><br><button onclick="chkInput('gn','42')" style="background:yellow">GHICESTE</button><p>E PAR, intre 40-45!</p>`;}
+else if(L.type==='order'){area.innerHTML=h+`<p>Apasa in ordine!</p><div id="ord"></div><p id="om"></p>`;let seq=[1,2,3,4].sort(()=>Math.random()-0.5);seqIdx=0;let ord=document.getElementById('ord');seq.forEach(v=>{let b=document.createElement('button');b.innerText='Buton '+v;b.style.padding='20px';b.onclick=()=>{if(v===seqIdx+1){seqIdx++;document.getElementById('om').innerText='Corect! Mai ai '+(4-seqIdx);if(seqIdx>=4)next();}else backTo1('ORDINE GRESITA!');};ord.appendChild(b);});}
+else if(L.type==='wait'||L.type==='wait67'||L.type==='notouch'){let sec=L.type==='wait67'?10:L.type==='notouch'?8:5;area.innerHTML=h+`<p>Asteapta ${sec} sec! Nu apasa!</p><p>Timp: <span id="tw">${sec}</span></p><button id="wb" onclick="next()" style="display:none;background:#22c55e">GATA, AM ASTEPTAT!</button>`;let t=sec;tInt=setInterval(()=>{t--;document.getElementById('tw').innerText=t;if(t<=0){clearInterval(tInt);document.getElementById('wb').style.display='inline-block';}},1000);}
+else if(L.type==='tiny'){area.innerHTML=h+`<button onclick="next()" style="padding:2px 4px;font-size:6px;position:absolute;left:60%;top:50%">.</button><p>E pe undeva, mic de tot!</p>`;}
+else if(L.type==='giant'){area.innerHTML=h+`<button onclick="next()" style="padding:60px 100px;font-size:40px;background:#22c55e">APASA-MA! SUNT URIAS!</button>`;}
+else if(L.type==='fastclick'){area.innerHTML=h+`<p>Apasa de 5 ori in 3 sec!</p><p>Apasari: <span id="cr">0</span>/5</p><button onclick="clickFast()" style="background:orange;padding:25px 40px;font-size:24px">APASA REPEDE!</button>`;window._cr=0;window._ft=setTimeout(()=>{if(window._cr<5)backTo1('PREA INCET!');},3000);}
+else if(L.type==='noyellow'){area.innerHTML=h+`<button onclick="next()" style="background:#22c55e;color:#fff;padding:20px 40px">VERDE</button><button onclick="backTo1('AI APASAT GALBEN!')" style="background:yellow;color:#000;padding:20px 40px">GALBEN</button>`;}
+else if(L.type==='hide'){area.innerHTML=h+`<button id="hideBtn" onmouseover="this.style.opacity=0.1" onmouseout="this.style.opacity=1" onclick="next()" style="padding:20px 30px;background:#a855f7;color:#fff">PRINDE-MA!</button>`;}
+else if(L.type==='fastappear'){area.innerHTML=h+`<button id="fastBtn" style="display:none;background:#22c55e;padding:20px 40px" onclick="next()">APASA ACUM!</button><p id="fmsg">Asteapta...</p>`;setTimeout(()=>{document.getElementById('fastBtn').style.display='inline-block';document.getElementById('fmsg').innerText='ACUM!';setTimeout(()=>{if(cur===L.id)backTo1('PREA INCET!');},2000);},1000);}
+else if(L.type==='hold'){area.innerHTML=h+`<button id="holdBtn" onmousedown="startHold()" onmouseup="cancelHold()" ontouchstart="startHold()" ontouchend="cancelHold()" style="background:#f97316;padding:25px 50px;font-size:22px">TINE-MA APASAT!</button><p id="hm">0 sec</p>`;}else if(L.type==='miniboss'||L.type==='miniboss99'){area.innerHTML=h+`<p>Prinde butonul de 2 ori + scrie 67!</p><p>Prinse: <span id="mbc">0</span>/2</p><button id="fleeBtn" onclick="miniBoss()">PRINDE-MA!</button><input id="mini67" placeholder="Scrie 67...">`;window._mbc=0;}
+else if(L.type==='maze'){area.innerHTML=h+`<button onclick="backTo1('AI GRESIT DRUMUL!')" style="background:#333">START FALS</button><button onclick="next()" style="background:#22c55e">START CORECT</button><button onclick="backTo1('AI GRESIT DRUMUL!')" style="background:#333">FINISH FALS</button>`;}
+else if(L.type==='leftright'){area.innerHTML=h+`<button onclick="next()" style="padding:20px 40px;background:#22c55e">STANGA</button><button onclick="backTo1('AI APASAT DREAPTA!')" style="padding:20px 40px;background:#333;color:#fff">DREAPTA</button>`;}
+else if(L.type==='leftright2'){area.innerHTML=h+`<button onclick="backTo1('AI APASAT STANGA!')" style="padding:20px 40px;background:#333;color:#fff">STANGA</button><button onclick="next()" style="padding:20px 40px;background:#22c55e">DREAPTA</button>`;}
+else if(L.type==='updown'){area.innerHTML=h+`<button onclick="next()" style="display:block;margin:10px auto;background:#22c55e">SUS</button><button onclick="backTo1('AI APASAT JOS!')" style="display:block;margin:10px auto;background:#333;color:#fff">JOS</button>`;}
+else if(L.type==='updown2'){area.innerHTML=h+`<button onclick="backTo1('AI APASAT SUS!')" style="display:block;margin:10px auto;background:#333;color:#fff">SUS</button><button onclick="next()" style="display:block;margin:10px auto;background:#22c55e">JOS</button>`;}
+else if(L.type==='draw'){area.innerHTML=h+`<button onclick="next()" style="font-size:40px">✏️ CREION</button><button onclick="backTo1('AI APASAT RADIERA!')" style="font-size:40px">🧽 RADIERA</button>`;}
+else if(L.type==='sing'){area.innerHTML=h+`<button onclick="next()" style="font-size:40px">🎵 NOTA</button><button onclick="backTo1('NU E NOTA!')" style="font-size:40px">🔇 MUT</button>`;}
+else if(L.type==='shout'){area.innerHTML=h+`<button onclick="next()" style="font-size:40px">📢 MEGAFON</button><button onclick="backTo1('NU E MEGAFONUL!')" style="font-size:40px">🤫 TACI</button>`;}
+else if(L.type==='diff'){area.innerHTML=h+`<p>Care e diferita?</p><div class="colorBox" style="background:#222"></div><div class="colorBox" style="background:#222"></div><div class="colorBox" style="background:#333" onclick="next()"></div><div class="colorBox" style="background:#222"></div><p>Apasa pe cea mai deschisa!</p>`;}
+else if(L.type==='jump'){area.innerHTML=h+`<button onclick="next()" style="background:#22c55e;padding:20px 40px">SARI!</button><button onclick="backTo1('AI APASAT STAI!')" style="background:#333;color:#fff;padding:20px 40px">STAI!</button>`;}
+else if(L.type==='touch'){area.innerHTML=h+`<button onclick="next()" style="background:#22c55e;padding:25px 50px">ATINGE-MA!</button>`;}
+else if(L.type==='bossfinal'){area.innerHTML=h+`<p>BOSS FINAL! Prinde butonul de 5 ori!</p><p>Prinse: <span id="bc">0</span>/5</p><button id="fleeBtn" onclick="bossF()">PRINDE-MA!</button>`;bossC=0;}
+else{area.innerHTML=h+`<p>Idee UNICA: ${L.idea}</p><input id="gen" placeholder="Scrie raspunsul..."><br><br><button onclick="chkInput('gen','${L.a}')" style="background:yellow">VERIFICA</button><p>Indiciu: ${L.q}</p>`;}
+}
+function flee(){if(Math.random()<0.70){let b=document.getElementById('fleeBtn');b.style.left=(Math.random()*75)+'%';b.style.top=(Math.random()*70+10)+'%';document.getElementById('m').innerText='FUG!';}else next();}
+function clickBig(){cClick++;document.getElementById('cc').innerText=cClick;let b=document.getElementById('bigBtn');let s=Math.max(2,35-cClick*0.33);b.style.padding=s+'px '+(s+10)+'px';b.style.fontSize=Math.max(4,28-cClick*0.25)+'px';if(cClick>=100){clearInterval(tInt);next();}}
+function chkInput(id,ans){let v=document.getElementById(id).value.trim().toLowerCase();if(v===ans.toLowerCase())next();else backTo1('RASPUNS GRESIT! Era: '+ans);}
+function copyCode(){let txt=document.getElementById('code8').innerText;navigator.clipboard.writeText(txt).then(()=>{document.getElementById('a8').value=txt;alert('COPIAT!');}).catch(()=>{document.getElementById('a8').value=txt;});}
+function chkMem(n){if(document.getElementById('a9').value.trim()==String(n))next();else backTo1('NUMAR GRESIT! Era '+n);}
+function clickFast(){window._cr++;document.getElementById('cr').innerText=window._cr;if(window._cr>=5){clearTimeout(window._ft);next();}}
+function startHold(){let s=0;window._ht=setInterval(()=>{s++;document.getElementById('hm').innerText=s+' sec';if(s>=3){clearInterval(window._ht);next();}},1000);}
+function cancelHold(){clearInterval(window._ht);}
+function miniBoss(){window._mbc++;document.getElementById('mbc').innerText=window._mbc;if(window._mbc>=2){if(document.getElementById('mini67').value.trim()==='67')next();else backTo1('NU AI SCRIS 67!');}else{let b=document.getElementById('fleeBtn');b.style.left=(Math.random()*70)+'%';b.style.top=(Math.random()*60+20)+'%';}}
+function bossF(){bossC++;document.getElementById('bc').innerText=bossC;if(bossC>=5){go(101);}else{let b=document.getElementById('fleeBtn');b.style.left=(Math.random()*70)+'%';b.style.top=(Math.random()*60+20)+'%';}}
+go(1);
+</script></body></html>
